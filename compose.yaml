@@ -1,0 +1,48 @@
+services:
+  signal-bot-service:
+    build: ./signal_bot_service/
+    env_file:
+      - .env
+    depends_on:
+      - signal-cli
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./signal_bot_service/
+          target: /app
+          ignore:
+            - .venv/
+        - action: rebuild
+          path: ./signal_bot_service/uv.lock
+
+  pytak-service:
+    build: ./pytak_service/
+    network_mode: host # Use host networking for cot events broadcasting
+    environment:
+      - REDIS_HOST=localhost
+      - REDIS_PORT=5555
+    env_file:
+      - .env
+    depends_on:
+      - signal-cli
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./pytak_service/
+          target: /app
+          ignore:
+            - .venv/
+        - action: rebuild
+          path: ./pytak_service/uv.lock
+
+  signal-cli:
+    image: bbernhard/signal-cli-rest-api:latest
+    volumes:
+      - ./signal-cli-config:/home/.local/share/signal-cli
+    environment:
+      - MODE=json-rpc
+
+  redis:
+    image: redis:8.4.0
+    ports:
+      - "127.0.0.1:5555:6379"
