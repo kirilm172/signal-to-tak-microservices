@@ -8,7 +8,7 @@ from pytak.classes import SimpleCOTEvent
 from redis.asyncio import Redis
 
 
-class Sender(pytak.QueueWorker):
+class RedisQueueConsumer(pytak.QueueWorker):
     def __init__(self, *args, **kwargs) -> None:
         redis_host = os.getenv('REDIS_HOST', 'localhost')
         redis_port = int(os.getenv('REDIS_PORT', 5555))
@@ -46,7 +46,7 @@ async def main():
     config = config['mycottool']
     clitool = pytak.CLITool(config)
     await clitool.setup()
-    clitool.add_task(Sender(clitool.tx_queue, config))
+    clitool.add_task(RedisQueueConsumer(clitool.tx_queue, config))
     await clitool.run()
 
 
