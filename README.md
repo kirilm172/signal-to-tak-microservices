@@ -2,6 +2,17 @@
 
 This project allows broadcasting coordinates from Signal messages to the TAK (Cursor on Target events) network.
 
+## Architecture
+
+The project implements a microservice architecture:
+
+1. **Signal Bot Service**: Listens for messages from Signal, parses coordinates and UID, and pushes events to a Redis queue.
+2. **Redis**: Acts as a message broker allowing asynchronous communication between services.
+3. **PyTAK Service**: Consumes events from the Redis queue and broadcasts them to the TAK network (CoT).
+4. **Signal CLI**: A standalone service handling the Signal protocol communication.
+
+This decoupling allows the bot to acknowledge messages instantly while the TAK broadcasting happens asynchronously, improving reliability and scalability.
+
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/engine/install/)
@@ -90,14 +101,3 @@ The bot generates Cursor on Target (CoT) events using the `SimpleCOTEvent` class
 - **UID (`uid`)**: Unique identifier taken from the message (e.g., "Alpha Team").
 - **Coordinates (`lat`, `lon`)**: Latitude and longitude parsed from the message.
 - **Stale (`stale`)**: `60` seconds (the event is valid for 1 minute).
-
-## Architecture
-
-The project implements a microservice architecture:
-
-1. **Signal Bot Service**: Listens for messages from Signal, parses coordinates and UID, and pushes events to a Redis queue.
-2. **Redis**: Acts as a message broker allowing asynchronous communication between services.
-3. **PyTAK Service**: Consumes events from the Redis queue and broadcasts them to the TAK network (CoT).
-4. **Signal CLI**: A standalone service handling the Signal protocol communication.
-
-This decoupling allows the bot to acknowledge messages instantly while the TAK broadcasting happens asynchronously, improving reliability and scalability.
